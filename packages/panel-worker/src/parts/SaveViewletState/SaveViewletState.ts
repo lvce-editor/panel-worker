@@ -11,7 +11,7 @@ const isCommandNotFoundError = (error: unknown): boolean => {
 }
 
 export const saveViewletState = async (childUid: number, viewletId: string): Promise<void> => {
-  if (childUid <= 0 || !viewletId) {
+  if (!viewletId || childUid <= 0) {
     return
   }
   try {

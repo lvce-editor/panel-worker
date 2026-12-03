@@ -1,7 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 import type { TestContext } from './_TestContext.ts'
 
-export const name = 'panel.select-index-raw-terminals'
+export const name = 'panel-select-index-raw-terminals'
 
 export const test: Test = async ({ expect, Locator, Panel }: TestContext) => {
   // Arrange

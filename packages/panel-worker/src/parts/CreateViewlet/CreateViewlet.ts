@@ -1,11 +1,12 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import type { PanelDimensions } from '../PanelDimensions/PanelDimensions.ts'
 
 export const createViewlet = async (
   viewletModuleId: string,
   editorUid: number,
   tabId: number,
   actionsUid: number,
-  bounds: any,
+  bounds: PanelDimensions,
   uri: string,
   focus: boolean,
   applicationId?: string,

@@ -1,8 +1,9 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 import type { TestContext } from './_TestContext.ts'
 
-export const name = 'panel.quickpick-show-panel'
+export const name = 'panel-quickpick-show-panel'
 
+// The panel layout and keyboard commands require the full editor integration fixture.
 export const skip = 1
 
 export const test: Test = async ({ expect, Locator, QuickPick }: TestContext) => {

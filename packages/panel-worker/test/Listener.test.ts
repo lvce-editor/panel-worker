@@ -26,8 +26,8 @@ test('register should store the listener in state', () => {
 })
 
 test('execute should call the registered listener with arguments', () => {
-  let calledWith: ReadonlyArray<any> = []
-  const argsListener = (...args: ReadonlyArray<any>): void => {
+  let calledWith: ReadonlyArray<unknown> = []
+  const argsListener = (...args: ReadonlyArray<unknown>): void => {
     calledWith = args
   }
   const id = Listener.register(argsListener)
@@ -52,7 +52,8 @@ test('execute should return undefined when listener is not found', () => {
 
 test('execute should throw when id is not a number', () => {
   expect(() => {
-    Listener.execute('not a number' as any)
+    // @ts-expect-error Verify callers without TypeScript receive an error for an invalid listener ID.
+    Listener.execute('not a number')
   }).toThrow()
 })
 
@@ -104,7 +105,7 @@ test('register should return unique IDs', () => {
 })
 
 test('execute should pass multiple arguments correctly', () => {
-  let receivedArgs: ReadonlyArray<any> = []
+  let receivedArgs: ReadonlyArray<unknown> = []
   const multiArgListener = (a: string, b: number, c: boolean): void => {
     receivedArgs = [a, b, c]
   }
