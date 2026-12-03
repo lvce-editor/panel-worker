@@ -2,18 +2,17 @@ import * as Assert from '../Assert/Assert.ts'
 import * as Id from '../Id/Id.ts'
 import * as Logger from '../Logger/Logger.ts'
 
-// eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
-type ListenerFunction = (...args: any[]) => any
+type ListenerFunction<Args extends readonly unknown[] = readonly unknown[]> = (...args: Args) => unknown
 
 export const state: Record<number, ListenerFunction> = Object.create(null)
 
-export const register = (listener: ListenerFunction): number => {
+export const register = <Args extends readonly unknown[]>(listener: ListenerFunction<Args>): number => {
   const id = Id.create()
-  state[id] = listener
+  state[id] = listener as ListenerFunction
   return id
 }
 
-export const execute = (id: number, ...args: ReadonlyArray<any>): any => {
+export const execute = (id: number, ...args: readonly unknown[]): unknown => {
   Assert.number(id)
   const listener = state[id]
   if (!listener) {

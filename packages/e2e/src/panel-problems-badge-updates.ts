@@ -1,7 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 import type { TestContext } from './_TestContext.ts'
 
-export const name = 'panel.problems-badge-updates'
+export const name = 'panel-problems-badge-updates'
 
 const updateProblemsSummary = async (Command: TestContext['Command'], problemCount: number): Promise<void> => {
   await Command.execute('Panel.handleProblemsSummaryChange', {

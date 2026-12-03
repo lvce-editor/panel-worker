@@ -19,7 +19,7 @@ export const handleMessagePort = async (
   viewletCommandMap: Readonly<Record<string, unknown>>,
   setAsRendererProcess = true,
 ): Promise<void> => {
-  const executeViewletCommand = async (uid: number, command: string, ...args: readonly any[]): Promise<void> => {
+  const executeViewletCommand = async (uid: number, command: string, ...args: readonly unknown[]): Promise<void> => {
     const layoutCommand = layoutCommands[command]
     if (layoutCommand) {
       // Forward after this direct event returns so layout callbacks use an idle worker RPC.

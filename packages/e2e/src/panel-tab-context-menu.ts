@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'panel.tab-context-menu'
+export const name = 'panel-tab-context-menu'
 
 // The consuming renderer must register this panel worker's menu APIs before this test can run.
 export const skip = 1
