@@ -17,7 +17,7 @@ export const resize = async (
       ...newState,
     }
   }
-  await RendererWorker.invoke('Viewlet.resize', childUid, dimensions)
+  await RendererWorker.resizeViewlet(childUid, dimensions)
   return {
     ...newState,
   }
