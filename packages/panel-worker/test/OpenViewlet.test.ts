@@ -7,6 +7,7 @@ import { createPanelViews } from '../test-utils/PanelViewTestHelpers.ts'
 
 test('openViewlet saves the active child before creating its replacement', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
     'Viewlet.dispose': async () => {},
@@ -28,8 +29,7 @@ test('openViewlet saves the active child before creating its replacement', async
   }
 
   expect(mockRpc.invocations[0]).toEqual(['SaveState.saveViewletStateWithStorageId', 12, 'Problems'])
-  expect(mockRpc.invocations[1][0]).toBe('Layout.createPanelViewlet')
-  expect(mockRpc.invocations[1][1]).toBe('Output')
+  expect(mockRpc.invocations[1].slice(0, 4)).toEqual(['Application.execute', 'app', 'Layout.createPanelViewlet', 'Output'])
   expect(mockRpc.invocations).toHaveLength(2)
   const { uid } = state
   expect(PendingDisposals.take(uid)).toEqual([12])
@@ -37,6 +37,7 @@ test('openViewlet saves the active child before creating its replacement', async
 
 test('openViewlet does not dispose a missing active child', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
   })
   const state = {
@@ -47,11 +48,12 @@ test('openViewlet does not dispose a missing active child', async () => {
   await openViewlet(state, 'Problems')
 
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0][0]).toBe('Layout.createPanelViewlet')
+  expect(mockRpc.invocations[0].slice(0, 4)).toEqual(['Application.execute', 'app', 'Layout.createPanelViewlet', 'Problems'])
 })
 
 test('openViewlet ignores views that are not available', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
   })

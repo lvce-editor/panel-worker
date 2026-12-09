@@ -28,10 +28,20 @@ const createSideBarState = (overrides: Partial<PanelState> = {}): PanelState => 
   ...overrides,
 })
 
+// Side bar states carry an applicationId, so layout commands go through Application.execute.
+// Forward those calls to the mocked commands so their results are still produced.
+type MockCommand = (...args: readonly never[]) => Promise<unknown>
+
+const withApplicationExecute = (commands: Readonly<Record<string, MockCommand>>): Readonly<Record<string, MockCommand>> => ({
+  ...commands,
+  'Application.execute': async (_applicationId: string, method: string, ...params: readonly never[]): Promise<unknown> =>
+    commands[method]?.(...params),
+})
+
 test('create stores the view type and uses a hidden header for the secondary side bar', () => {
-  Create.create(501, '', 0, 0, 100, 100, 0, '', undefined, 'secondarySideBar')
-  Create.create(502, '', 0, 0, 100, 100, 0, '', undefined, 'sideBar')
-  Create.create(503, '', 0, 0, 100, 100, 0, '', undefined, 'unknown')
+  Create.create(501, '', 0, 0, 100, 100, 0, '', 'app', 'secondarySideBar')
+  Create.create(502, '', 0, 0, 100, 100, 0, '', 'app', 'sideBar')
+  Create.create(503, '', 0, 0, 100, 100, 0, '', 'app', 'unknown')
   expect(PanelStates.get(501).newState).toMatchObject({ headerHeight: 0, viewType: 'secondarySideBar' })
   expect(PanelStates.get(502).newState).toMatchObject({ headerHeight: 35, viewType: 'sideBar' })
   expect(PanelStates.get(503).newState).toMatchObject({ headerHeight: 35, viewType: 'panel' })
@@ -76,12 +86,14 @@ test('renderItems selects the DOM by view type', () => {
 })
 
 test('openSideBarViewlet creates the view below the title area and retires the previous view', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Layout.createSideBarViewlet': async () => {},
-    'Layout.getSideBarViewInfo': async () => ({ extensionId: '', showHeader: true }),
-    'Layout.getSideBarViewTitle': async () => '',
-    'SaveState.saveViewletStateWithStorageId': async () => {},
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async () => {},
+      'Layout.getSideBarViewInfo': async () => ({ extensionId: '', showHeader: true }),
+      'Layout.getSideBarViewTitle': async () => '',
+      'SaveState.saveViewletStateWithStorageId': async () => {},
+    }),
+  )
   const state = createSideBarState({ childUid: 12, currentViewletId: 'Explorer', uid: 900 })
   const random = jest.spyOn(Math, 'random').mockReturnValueOnce(21).mockReturnValueOnce(22)
   let result: PanelState
@@ -93,44 +105,48 @@ test('openSideBarViewlet creates the view below the title area and retires the p
   expect(result).toMatchObject({ actionsUid: 22, childUid: 21, currentViewletId: 'Search', headerHeight: 35, title: '' })
   expect(mockRpc.invocations).toEqual([
     ['SaveState.saveViewletStateWithStorageId', 12, 'Explorer'],
-    ['Layout.getSideBarViewInfo', 'Search'],
-    ['Layout.createSideBarViewlet', 'Search', 21, 22, { height: 465, width: 300, x: 50, y: 65 }, false, [], true, 900],
-    ['Layout.getSideBarViewTitle', 21],
+    ['Application.execute', 'app', 'Layout.getSideBarViewInfo', 'Search'],
+    ['Application.execute', 'app', 'Layout.createSideBarViewlet', 'Search', 21, 22, { height: 465, width: 300, x: 50, y: 65 }, false, [], true, 900],
+    ['Application.execute', 'app', 'Layout.getSideBarViewTitle', 21],
   ])
   expect(PendingDisposals.take(900)).toEqual([12])
 })
 
 test('openSideBarViewlet uses the full height and title of extension views without a header', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Layout.createSideBarViewlet': async () => {},
-    'Layout.getSideBarViewInfo': async () => ({ extensionId: 'test.extension', showHeader: false }),
-    'Layout.getSideBarViewTitle': async () => 'Custom',
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async () => {},
+      'Layout.getSideBarViewInfo': async () => ({ extensionId: 'test.extension', showHeader: false }),
+      'Layout.getSideBarViewTitle': async () => 'Custom',
+    }),
+  )
   const state = createSideBarState()
   const result = await openSideBarViewlet(state, 'test.view', { restore: false })
   expect(result).toMatchObject({ currentViewletId: 'test.view', extensionId: 'test.extension', headerHeight: 0, title: 'Custom' })
-  expect(mockRpc.invocations[1][4]).toEqual({ height: 500, width: 300, x: 50, y: 30 })
+  expect(mockRpc.invocations[1][6]).toEqual({ height: 500, width: 300, x: 50, y: 30 })
 })
 
 test('openSideBarViewlet disposes a view that finished loading after a newer request', async () => {
   const firstCreate = Promise.withResolvers<void>()
   const firstCreateStarted = Promise.withResolvers<void>()
   const createCalls: number[] = []
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Layout.createSideBarViewlet': async (_moduleId: string, childUid: number) => {
-      createCalls.push(childUid)
-      if (createCalls.length !== 1) {
-        return
-      }
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async (_moduleId: string, childUid: number) => {
+        createCalls.push(childUid)
+        if (createCalls.length !== 1) {
+          return
+        }
 
-      firstCreateStarted.resolve()
-      await firstCreate.promise
-    },
-    'Layout.getSideBarViewInfo': async () => ({ showHeader: true }),
-    'Layout.getSideBarViewTitle': async () => '',
-    'Viewlet.applyCommands': async () => {},
-    'Viewlet.dispose': async () => [['Viewlet.dispose', createCalls[0]]],
-  })
+        firstCreateStarted.resolve()
+        await firstCreate.promise
+      },
+      'Layout.getSideBarViewInfo': async () => ({ showHeader: true }),
+      'Layout.getSideBarViewTitle': async () => '',
+      'Viewlet.applyCommands': async () => {},
+      'Viewlet.dispose': async () => [['Viewlet.dispose', createCalls[0]]],
+    }),
+  )
   const state = createSideBarState()
   const first = openSideBarViewlet(state, 'Explorer', { restore: false })
   await firstCreateStarted.promise
@@ -144,43 +160,49 @@ test('openSideBarViewlet disposes a view that finished loading after a newer req
 })
 
 test('handleSideBarViewletChange only applies to the primary side bar', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Layout.createSideBarViewlet': async () => {},
-    'Layout.getSideBarViewInfo': async () => ({}),
-    'Layout.getSideBarViewTitle': async () => '',
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async () => {},
+      'Layout.getSideBarViewInfo': async () => ({}),
+      'Layout.getSideBarViewTitle': async () => '',
+    }),
+  )
   const panel = createDefaultState()
   expect(await handleSideBarViewletChange(panel, 'Search')).toBe(panel)
   const secondary = createSideBarState({ viewType: 'secondarySideBar' })
   expect(await handleSideBarViewletChange(secondary, 'Search')).toBe(secondary)
   const result = await handleSideBarViewletChange(createSideBarState(), 'References', false, 'file:///test.ts')
   expect(result.currentViewletId).toBe('References')
-  expect(mockRpc.invocations.at(-2)?.[6]).toEqual(['file:///test.ts'])
+  expect(mockRpc.invocations.at(-2)?.[8]).toEqual(['file:///test.ts'])
 })
 
 test('handleSecondarySideBarViewletChange ignores the active view', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Layout.createSideBarViewlet': async () => {},
-    'Layout.getSideBarViewInfo': async () => ({}),
-    'Layout.getSideBarViewTitle': async () => '',
-    'SaveState.saveViewletStateWithStorageId': async () => {},
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async () => {},
+      'Layout.getSideBarViewInfo': async () => ({}),
+      'Layout.getSideBarViewTitle': async () => '',
+      'SaveState.saveViewletStateWithStorageId': async () => {},
+    }),
+  )
   const state = createSideBarState({ childUid: 4, currentViewletId: 'chat2.views.chat', viewType: 'secondarySideBar' })
   expect(await handleSecondarySideBarViewletChange(state, 'chat2.views.chat')).toBe(state)
   expect(await handleSecondarySideBarViewletChange(createSideBarState(), 'chat2.views.chat')).toMatchObject({ currentViewletId: '' })
   const result = await handleSecondarySideBarViewletChange(state, 'ComponentState')
   expect(result).toMatchObject({ currentViewletId: 'ComponentState', headerHeight: 0 })
-  expect(mockRpc.invocations.at(-2)?.[0]).toBe('Layout.createSideBarViewlet')
+  expect(mockRpc.invocations.at(-2)?.[2]).toBe('Layout.createSideBarViewlet')
 })
 
 test('loadContent opens the active side bar view from the layout', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Layout.createSideBarViewlet': async () => {},
-    'Layout.getActiveSecondarySideBarView': async () => '',
-    'Layout.getActiveSideBarView': async () => 'Search',
-    'Layout.getSideBarViewInfo': async () => ({}),
-    'Layout.getSideBarViewTitle': async () => '',
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async () => {},
+      'Layout.getActiveSecondarySideBarView': async () => '',
+      'Layout.getActiveSideBarView': async () => 'Search',
+      'Layout.getSideBarViewInfo': async () => ({}),
+      'Layout.getSideBarViewTitle': async () => '',
+    }),
+  )
   expect(await loadContent(createSideBarState(), undefined)).toMatchObject({ currentViewletId: 'Search' })
   expect(await loadContent(createSideBarState(), undefined, '', 'Extensions')).toMatchObject({ currentViewletId: 'Extensions' })
   expect(await loadContent(createSideBarState(), { restore: false }, '', 'Extensions')).toMatchObject({ currentViewletId: 'Explorer' })
@@ -188,15 +210,17 @@ test('loadContent opens the active side bar view from the layout', async () => {
   expect(await loadContent(createSideBarState({ viewType: 'secondarySideBar' }), undefined)).toMatchObject({
     currentViewletId: 'chat2.views.chat',
   })
-  expect(mockRpc.invocations.filter((invocation) => invocation[0] === 'Layout.getActiveSideBarView')).toHaveLength(1)
+  expect(mockRpc.invocations.filter((invocation) => invocation.includes('Layout.getActiveSideBarView'))).toHaveLength(1)
 })
 
 test('openViewlet delegates side bar view changes to the layout', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Layout.openSecondarySideBarViewlet': async () => {},
-    'Layout.openSideBarViewlet': async () => {},
-    'Layout.showSecondarySideBar': async () => {},
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.openSecondarySideBarViewlet': async () => {},
+      'Layout.openSideBarViewlet': async () => {},
+      'Layout.showSecondarySideBar': async () => {},
+    }),
+  )
   const sideBar = createSideBarState()
   expect(await openViewlet(sideBar, 'Search', true, { query: 'x' })).toBe(sideBar)
   const secondary = createSideBarState({ viewType: 'secondarySideBar' })
@@ -209,9 +233,11 @@ test('openViewlet delegates side bar view changes to the layout', async () => {
 })
 
 test('resize places side bar views below the title area', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Viewlet.resize': async () => [],
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Viewlet.resize': async () => [],
+    }),
+  )
   const state = createSideBarState({ childUid: 5, headerHeight: 35 })
   const result = await resize(state, { height: 600 })
   expect(result.height).toBe(600)
@@ -234,16 +260,20 @@ test('resize applies the side bar view resize commands', async () => {
 })
 
 test('focus forwards focus to the active view', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Application.execute': async () => {},
-    'Explorer.focus': async () => {},
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Explorer.focus': async () => {},
+    }),
+  )
   const { focus } = await import('../src/parts/Focus/Focus.ts')
   const empty = createSideBarState()
   expect(await focus(empty)).toBe(empty)
   await focus(createSideBarState({ childUid: 3, currentViewletId: 'Explorer' }))
-  await focus(createSideBarState({ applicationId: 'app', childUid: 3, currentViewletId: 'Explorer' }))
-  expect(mockRpc.invocations).toEqual([['Explorer.focus'], ['Application.execute', 'app', 'Explorer.focus']])
+  await focus(createSideBarState({ applicationId: 'preview', childUid: 3, currentViewletId: 'Explorer' }))
+  expect(mockRpc.invocations).toEqual([
+    ['Application.execute', 'app', 'Explorer.focus'],
+    ['Application.execute', 'preview', 'Explorer.focus'],
+  ])
 })
 
 test('getters expose the active child and extension', async () => {
@@ -265,13 +295,15 @@ test('setChildTitle updates the title of the active view only', async () => {
 
 test('openSideBarViewlet keeps a title reported while the view was loading', async () => {
   const { setChildTitle } = await import('../src/parts/SetChildTitle/SetChildTitle.ts')
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Layout.createSideBarViewlet': async (_moduleId: string, childUid: number) => {
-      setChildTitle(createSideBarState(), childUid, 'Reported')
-    },
-    'Layout.getSideBarViewInfo': async () => ({}),
-    'Layout.getSideBarViewTitle': async () => 'Initial',
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async (_moduleId: string, childUid: number) => {
+        setChildTitle(createSideBarState(), childUid, 'Reported')
+      },
+      'Layout.getSideBarViewInfo': async () => ({}),
+      'Layout.getSideBarViewTitle': async () => 'Initial',
+    }),
+  )
   const result = await openSideBarViewlet(createSideBarState(), 'ext.view', { restore: false })
   expect(result.title).toBe('Reported')
   expect(mockRpc.invocations).toHaveLength(3)
