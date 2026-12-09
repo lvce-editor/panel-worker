@@ -6,6 +6,7 @@ import { createPanelView } from '../test-utils/PanelViewTestHelpers.ts'
 
 test('selectName selects a view by ID when its name differs', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
   })
@@ -16,6 +17,8 @@ test('selectName selects a view by ID when its name differs', async () => {
 
   expect(result.currentViewletId).toBe('publisher.extension-view')
   expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
     'Layout.createPanelViewlet',
     'publisher.extension-view',
     expect.any(Number),

@@ -4,6 +4,7 @@ import * as PanelViewType from '../PanelViewType/PanelViewType.ts'
 export const createDefaultState = (): PanelState => {
   return {
     actionsUid: 0,
+    applicationId: 'app',
     assetDir: '',
     availableViews: [],
     badgeCounts: {},

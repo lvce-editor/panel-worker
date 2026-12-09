@@ -5,6 +5,7 @@ import { createPanelViews } from '../test-utils/PanelViewTestHelpers.ts'
 test('getContentDimensions should derive bounds from header height in state', () => {
   const result = GetContentDimensions.getContentDimensions({
     actionsUid: 0,
+    applicationId: 'app',
     assetDir: '',
     availableViews: createPanelViews(),
     badgeCounts: {},

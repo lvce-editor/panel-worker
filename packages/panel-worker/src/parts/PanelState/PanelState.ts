@@ -4,7 +4,7 @@ import type { Tab } from '../Tab/Tab.ts'
 
 export interface PanelState {
   readonly actionsUid: number
-  readonly applicationId?: string
+  readonly applicationId: string
   readonly assetDir: string
   readonly availableViews: readonly PanelView[]
   readonly badgeCounts: Readonly<Record<string, number>>

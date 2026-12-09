@@ -5,7 +5,7 @@ import * as PanelStates from '../src/parts/PanelStates/PanelStates.ts'
 
 test('create should store state with the given uid', () => {
   const uid = 123
-  Create.create(uid, '', 0, 0, 0, 0, 0, '')
+  Create.create(uid, '', 0, 0, 0, 0, 0, '', 'app')
   const result = PanelStates.get(uid)
   const { newState } = result
   const newStateTyped: PanelState = newState
@@ -23,7 +23,7 @@ test('create should store state with the given uid', () => {
 
 test('create should store the initial panel bounds', () => {
   const uid = 124
-  Create.create(uid, '', 10, 20, 300, 400, 0, '')
+  Create.create(uid, '', 10, 20, 300, 400, 0, '', 'app')
   const { newState, oldState } = PanelStates.get(uid)
   expect(newState).toMatchObject({
     height: 400,
@@ -37,4 +37,12 @@ test('create should store the initial panel bounds', () => {
     x: 10,
     y: 20,
   })
+})
+
+test('create should store the given applicationId', () => {
+  const uid = 125
+  Create.create(uid, '', 0, 0, 0, 0, 0, '', 'preview')
+  const { newState, oldState } = PanelStates.get(uid)
+  expect(newState.applicationId).toBe('preview')
+  expect(oldState.applicationId).toBe('preview')
 })
