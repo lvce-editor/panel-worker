@@ -7,7 +7,8 @@
     },
     "packages/build": {
       "entry": ["src/build.js", "src/build-static.ts", "src/computeNodeModulesCacheKey.js", "src/dev.js", "src/measureMemory.ts"],
-      "project": ["src/**/*.{js,ts}"]
+      "project": ["src/**/*.{js,ts}"],
+      "ignoreUnresolved": ["packages/panel-worker/src/panelWorkerMain.ts"]
     },
     "packages/e2e": {
       "entry": ["src/**/*.ts"],
