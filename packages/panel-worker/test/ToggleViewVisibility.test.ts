@@ -47,6 +47,7 @@ test('toggleViewVisibility restores a hidden view without duplicating it', async
 
 test('toggleViewVisibility selects the next visible view when hiding the active view', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
   })
@@ -59,6 +60,8 @@ test('toggleViewVisibility selects the next visible view when hiding the active 
     views: createPanelViews('Problems', 'Debug Console'),
   })
   expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
     'Layout.createPanelViewlet',
     'Debug Console',
     expect.any(Number),
@@ -83,6 +86,7 @@ test('toggleViewVisibility keeps the last visible view recoverable', async () =>
 
 test('toggleView explicitly shows and selects a hidden panel view', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
   })
@@ -101,6 +105,8 @@ test('toggleView explicitly shows and selects a hidden panel view', async () => 
     views: createPanelViews('Problems', 'Output', 'Debug Console'),
   })
   expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
     'Layout.createPanelViewlet',
     'Output',
     expect.any(Number),

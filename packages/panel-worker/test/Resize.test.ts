@@ -78,3 +78,25 @@ test('resize should keep unrelated fields unchanged', async () => {
   expect(result.y).toBe(75)
   expect(mockRpc.invocations).toEqual([['Viewlet.resize', 5, dimensions]])
 })
+
+test('resize should apply the panel view resize commands', async () => {
+  const childCommands = [['Viewlet.commitPending', 7, 3]]
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Viewlet.applyCommands': async () => {},
+    'Viewlet.resize': async () => childCommands,
+  })
+  const state: PanelState = {
+    ...createDefaultState(),
+    childUid: 7,
+    uid: 1,
+    views: createPanelViews('PROBLEMS'),
+  }
+  const dimensions = { height: 480, width: 640 }
+
+  await Resize.resize(state, dimensions)
+
+  expect(mockRpc.invocations).toEqual([
+    ['Viewlet.resize', 7, dimensions],
+    ['Viewlet.applyCommands', childCommands],
+  ])
+})
