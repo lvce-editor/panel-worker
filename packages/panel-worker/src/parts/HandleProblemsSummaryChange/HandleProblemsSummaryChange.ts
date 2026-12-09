@@ -2,7 +2,7 @@ import type { PanelState } from '../PanelState/PanelState.ts'
 import { setBadgeCount } from '../SetBadgeCount/SetBadgeCount.ts'
 import * as ViewletModuleId from '../ViewletModuleId/ViewletModuleId.ts'
 
-interface ProblemsSummary {
+export interface ProblemsSummary {
   readonly hasEditor: boolean
   readonly problemCount: number
 }

@@ -1,8 +1,12 @@
 import type { PanelState } from '../PanelState/PanelState.ts'
 import * as PanelStates from '../PanelStates/PanelStates.ts'
 
-const applyComponentState = (currentState: PanelState, state: PanelState): PanelState => {
-  if (!state || typeof state !== 'object' || Array.isArray(state)) {
+const isPanelStateObject = (value: unknown): value is PanelState => {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+const applyComponentState = (currentState: PanelState, state: unknown): PanelState => {
+  if (!isPanelStateObject(state)) {
     throw new TypeError('Panel state must be an object')
   }
   const { uid } = state
