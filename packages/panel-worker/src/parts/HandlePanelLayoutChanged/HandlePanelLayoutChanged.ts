@@ -1,6 +1,6 @@
 import type { PanelState } from '../PanelState/PanelState.ts'
 
-interface PanelLayoutChange {
+export interface PanelLayoutChange {
   readonly maximized: boolean
 }
 
