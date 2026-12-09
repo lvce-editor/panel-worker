@@ -1,5 +1,6 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { PanelState } from '../PanelState/PanelState.ts'
+import { applyViewletCommands } from '../ApplyViewletCommands/ApplyViewletCommands.ts'
 import * as GetContentDimensions from '../GetContentDimensions/GetContentDimensions.ts'
 import * as PanelViewType from '../PanelViewType/PanelViewType.ts'
 
@@ -15,10 +16,12 @@ export const resize = async (
   if (PanelViewType.isSideBar(viewType)) {
     // Side bar views are positioned below their title area.
     if (childUid > 0) {
-      await RendererWorker.resizeViewlet(childUid, GetContentDimensions.getContentDimensions(newState))
+      const commands = await RendererWorker.resizeViewlet(childUid, GetContentDimensions.getContentDimensions(newState))
+      await applyViewletCommands(commands)
     }
     return newState
   }
-  await RendererWorker.resizeViewlet(childUid, dimensions)
+  const commands = await RendererWorker.resizeViewlet(childUid, dimensions)
+  await applyViewletCommands(commands)
   return newState
 }
