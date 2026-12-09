@@ -143,8 +143,8 @@ test('openSideBarViewlet disposes a view that finished loading after a newer req
       },
       'Layout.getSideBarViewInfo': async () => ({ showHeader: true }),
       'Layout.getSideBarViewTitle': async () => '',
+      'Viewlet.applyCommands': async () => {},
       'Viewlet.dispose': async () => [['Viewlet.dispose', createCalls[0]]],
-      'Viewlet.sendMultiple': async () => {},
     }),
   )
   const state = createSideBarState()
@@ -156,7 +156,7 @@ test('openSideBarViewlet disposes a view that finished loading after a newer req
   expect(second.currentViewletId).toBe('Search')
   expect(firstResult).toBe(state)
   expect(mockRpc.invocations).toContainEqual(['Viewlet.dispose', createCalls[0], true])
-  expect(mockRpc.invocations).toContainEqual(['Viewlet.sendMultiple', [['Viewlet.dispose', createCalls[0]]]])
+  expect(mockRpc.invocations).toContainEqual(['Viewlet.applyCommands', [['Viewlet.dispose', createCalls[0]]]])
 })
 
 test('handleSideBarViewletChange only applies to the primary side bar', async () => {
@@ -242,6 +242,21 @@ test('resize places side bar views below the title area', async () => {
   const result = await resize(state, { height: 600 })
   expect(result.height).toBe(600)
   expect(mockRpc.invocations).toEqual([['Viewlet.resize', 5, { height: 565, width: 300, x: 50, y: 65 }]])
+})
+
+test('resize applies the side bar view resize commands', async () => {
+  // A direct-render view queues a transaction while resizing; it must be committed.
+  const childCommands = [['Viewlet.commitPending', 5, 18]]
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Viewlet.applyCommands': async () => {},
+    'Viewlet.resize': async () => childCommands,
+  })
+  const state = createSideBarState({ childUid: 5, headerHeight: 35 })
+  await resize(state, { height: 600 })
+  expect(mockRpc.invocations).toEqual([
+    ['Viewlet.resize', 5, { height: 565, width: 300, x: 50, y: 65 }],
+    ['Viewlet.applyCommands', childCommands],
+  ])
 })
 
 test('focus forwards focus to the active view', async () => {
