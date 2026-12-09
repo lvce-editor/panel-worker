@@ -1,4 +1,5 @@
 import type { PanelState } from '../PanelState/PanelState.ts'
+import * as PanelViewType from '../PanelViewType/PanelViewType.ts'
 
 export const createDefaultState = (): PanelState => {
   return {
@@ -9,6 +10,7 @@ export const createDefaultState = (): PanelState => {
     childUid: 0,
     currentViewletId: '',
     errorCount: 0,
+    extensionId: '',
     headerHeight: 35,
     height: 0,
     hiddenViews: [],
@@ -17,8 +19,10 @@ export const createDefaultState = (): PanelState => {
     platform: 0,
     selectedIndex: -1,
     tabs: [],
+    title: '',
     uid: 0,
     views: [],
+    viewType: PanelViewType.Panel,
     warningCount: 0,
     width: 0,
     x: 0,
