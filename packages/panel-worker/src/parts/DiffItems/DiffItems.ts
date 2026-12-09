@@ -16,6 +16,9 @@ export const isEqual = (oldState: PanelState, newState: PanelState): boolean => 
     oldState.selectedIndex === newState.selectedIndex &&
     oldState.views === newState.views &&
     oldState.childUid === newState.childUid &&
-    oldState.actionsUid === newState.actionsUid
+    oldState.actionsUid === newState.actionsUid &&
+    oldState.headerHeight === newState.headerHeight &&
+    oldState.title === newState.title &&
+    oldState.viewType === newState.viewType
   )
 }

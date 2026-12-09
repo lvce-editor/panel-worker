@@ -1,5 +1,7 @@
 import type { PanelState } from '../PanelState/PanelState.ts'
+import { getDefaultHeaderHeight } from '../GetDefaultHeaderHeight/GetDefaultHeaderHeight.ts'
 import { set } from '../PanelStates/PanelStates.ts'
+import * as PanelViewType from '../PanelViewType/PanelViewType.ts'
 
 export const create = (
   uid: number,
@@ -11,7 +13,9 @@ export const create = (
   platform: number,
   assetDir: string,
   applicationId?: string,
+  viewType?: string,
 ): void => {
+  const normalizedViewType = PanelViewType.normalize(viewType)
   const state: PanelState = {
     ...(applicationId !== undefined && { applicationId }),
     actionsUid: 0,
@@ -21,7 +25,8 @@ export const create = (
     childUid: 0,
     currentViewletId: '',
     errorCount: 0,
-    headerHeight: 35,
+    extensionId: '',
+    headerHeight: getDefaultHeaderHeight(normalizedViewType),
     height,
     hiddenViews: [],
     initial: true,
@@ -29,8 +34,10 @@ export const create = (
     platform,
     selectedIndex: -1,
     tabs: [],
+    title: '',
     uid,
     views: [],
+    viewType: normalizedViewType,
     warningCount: 0,
     width,
     x,
