@@ -12,13 +12,13 @@ export const create = (
   height: number,
   platform: number,
   assetDir: string,
-  applicationId?: string,
+  applicationId: string,
   viewType?: string,
 ): void => {
   const normalizedViewType = PanelViewType.normalize(viewType)
   const state: PanelState = {
-    ...(applicationId !== undefined && { applicationId }),
     actionsUid: 0,
+    applicationId,
     assetDir,
     availableViews: [],
     badgeCounts: {},

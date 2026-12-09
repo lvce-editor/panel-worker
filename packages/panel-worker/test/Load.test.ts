@@ -17,6 +17,7 @@ const createState = (): PanelState => ({
 
 test('loadContent falls back to Problems when restoring Ports in a local workspace', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
     'Viewlet.dispose': async () => {},
@@ -34,11 +35,23 @@ test('loadContent falls back to Problems when restoring Ports in a local workspa
   } finally {
     random.mockRestore()
   }
-  expect(mockRpc.invocations).toContainEqual(['Layout.createPanelViewlet', 'Problems', 42, 42, 42, expect.any(Object), '', false])
+  expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
+    'Layout.createPanelViewlet',
+    'Problems',
+    42,
+    42,
+    42,
+    expect.any(Object),
+    '',
+    false,
+  ])
 })
 
 test('loadContent preserves Ports in a remote ssh workspace', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
     'Viewlet.dispose': async () => {},
@@ -56,11 +69,23 @@ test('loadContent preserves Ports in a remote ssh workspace', async () => {
   } finally {
     random.mockRestore()
   }
-  expect(mockRpc.invocations).toContainEqual(['Layout.createPanelViewlet', 'Ports', 42, 42, 42, expect.any(Object), '', false])
+  expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
+    'Layout.createPanelViewlet',
+    'Ports',
+    42,
+    42,
+    42,
+    expect.any(Object),
+    '',
+    false,
+  ])
 })
 
 test('loadContent falls back to Problems when restoring Terminals on web', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
     'Viewlet.dispose': async () => {},
@@ -80,11 +105,23 @@ test('loadContent falls back to Problems when restoring Terminals on web', async
   } finally {
     random.mockRestore()
   }
-  expect(mockRpc.invocations).toContainEqual(['Layout.createPanelViewlet', 'Problems', 42, 42, 42, expect.any(Object), '', false])
+  expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
+    'Layout.createPanelViewlet',
+    'Problems',
+    42,
+    42,
+    42,
+    expect.any(Object),
+    '',
+    false,
+  ])
 })
 
 test('loadContent restores Ports in a devcontainer workspace', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
     'Viewlet.dispose': async () => {},
@@ -102,11 +139,23 @@ test('loadContent restores Ports in a devcontainer workspace', async () => {
   } finally {
     random.mockRestore()
   }
-  expect(mockRpc.invocations).toContainEqual(['Layout.createPanelViewlet', 'Ports', 42, 42, 42, expect.any(Object), '', false])
+  expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
+    'Layout.createPanelViewlet',
+    'Ports',
+    42,
+    42,
+    42,
+    expect.any(Object),
+    '',
+    false,
+  ])
 })
 
 test('loadContent updates Ports availability across workspace changes', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
     'Viewlet.dispose': async () => {},
@@ -127,11 +176,12 @@ test('loadContent updates Ports availability across workspace changes', async ()
   } finally {
     random.mockRestore()
   }
-  expect(mockRpc.invocations.filter(([method]) => method === 'Layout.createPanelViewlet')).toHaveLength(4)
+  expect(mockRpc.invocations.filter(([method]) => method === 'Application.execute')).toHaveLength(4)
 })
 
 test('loadContent restores hidden panel views and selects a visible view', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
     'Viewlet.dispose': async () => {},
@@ -151,13 +201,25 @@ test('loadContent restores hidden panel views and selects a visible view', async
   } finally {
     random.mockRestore()
   }
-  expect(mockRpc.invocations).toContainEqual(['Layout.createPanelViewlet', 'Debug Console', 42, 42, 42, expect.any(Object), '', false])
+  expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
+    'Layout.createPanelViewlet',
+    'Debug Console',
+    42,
+    42,
+    42,
+    expect.any(Object),
+    '',
+    false,
+  ])
 })
 
 test.each([undefined, {}])(
   'workspace refresh preserves the selected Output panel and hidden views without saved preferences: %p',
   async (savedState) => {
     using mockRpc = RendererWorker.registerMockRpc({
+      'Application.execute': async () => {},
       'Layout.createPanelViewlet': async () => {},
       'SaveState.saveViewletStateWithStorageId': async () => {},
       'Viewlet.dispose': async () => {},
@@ -169,6 +231,8 @@ test.each([undefined, {}])(
     expect(result.views.some((view) => view.id === 'Debug Console')).toBe(false)
     expect(result.hiddenViews).toEqual(['Debug Console'])
     expect(mockRpc.invocations).toContainEqual([
+      'Application.execute',
+      'app',
       'Layout.createPanelViewlet',
       'Output',
       expect.any(Number),
@@ -183,6 +247,7 @@ test.each([undefined, {}])(
 
 test('explicit saved panel selection takes precedence over the current panel', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
     'Layout.createPanelViewlet': async () => {},
     'SaveState.saveViewletStateWithStorageId': async () => {},
     'Viewlet.dispose': async () => {},
@@ -194,6 +259,8 @@ test('explicit saved panel selection takes precedence over the current panel', a
   )
   expect(result.currentViewletId).toBe('Problems')
   expect(mockRpc.invocations).toContainEqual([
+    'Application.execute',
+    'app',
     'Layout.createPanelViewlet',
     'Problems',
     expect.any(Number),
