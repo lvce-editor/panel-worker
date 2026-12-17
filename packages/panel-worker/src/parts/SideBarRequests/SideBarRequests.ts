@@ -1,3 +1,4 @@
+// eslint-disable-next-line virtual-dom/no-uncleared-module-state -- one entry per panel/side bar uid; this worker has no view dispose command and these views live as long as the worker
 const latestRequestIds = new Map<number, number>()
 
 const counter = { value: 0 }

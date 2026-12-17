@@ -35,7 +35,7 @@ type MockCommand = (...args: readonly never[]) => Promise<unknown>
 const withApplicationExecute = (commands: Readonly<Record<string, MockCommand>>): Readonly<Record<string, MockCommand>> => ({
   ...commands,
   'Application.execute': async (_applicationId: string, method: string, ...params: readonly never[]): Promise<unknown> =>
-    commands[method]?.(...params),
+    method in commands ? commands[method](...params) : undefined,
 })
 
 test('create stores the view type and uses a hidden header for the secondary side bar', () => {

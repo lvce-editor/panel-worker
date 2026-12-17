@@ -54,7 +54,7 @@ test('execute should throw when id is not a number', () => {
   expect(() => {
     // @ts-expect-error Verify callers without TypeScript receive an error for an invalid listener ID.
     Listener.execute('not a number')
-  }).toThrow()
+  }).toThrow('expected value to be of type number')
 })
 
 test('unregister should remove the listener from state', () => {
