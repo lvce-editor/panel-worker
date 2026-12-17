@@ -1,10 +1,14 @@
-import { expect, test } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import type { PanelState } from '../src/parts/PanelState/PanelState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as Diff2 from '../src/parts/Diff2/Diff2.ts'
 import * as DiffType from '../src/parts/DiffType/DiffType.ts'
 import * as PanelStates from '../src/parts/PanelStates/PanelStates.ts'
 import { createPanelView, createPanelViews } from '../test-utils/PanelViewTestHelpers.ts'
+
+beforeEach(() => {
+  PanelStates.clear()
+})
 
 test('diff2 should return empty diff when relevant state is unchanged', () => {
   const uid = 1001

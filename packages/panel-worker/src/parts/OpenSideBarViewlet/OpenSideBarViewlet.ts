@@ -22,6 +22,7 @@ const getDisplayedChildUid = (state: PanelState): number => {
   const { childUid, uid } = state
   // Commands can overlap: dispose whichever view is displayed when this request commits.
   const latest = PanelStates.get(uid)
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the registry returns undefined for a uid without stored state
   return latest ? latest.newState.childUid : childUid
 }
 
@@ -36,6 +37,7 @@ export const openSideBarViewlet = async (state: PanelState, moduleId: string, op
       return state
     }
     const headerHeight = viewInfo.showHeader ? getDefaultHeaderHeight(viewType) : 0
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- only reads dimensions; the SideBarRequests.isLatest check above discards superseded requests
     const childDimensions = GetContentDimensions.getContentDimensions({ ...state, headerHeight })
     const childUid = GetUid.getUid()
     const actionsUid = GetUid.getUid()
@@ -53,6 +55,7 @@ export const openSideBarViewlet = async (state: PanelState, moduleId: string, op
       ChildTitles.remove(displayedChildUid)
     }
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- wrapCommand commits this result; SideBarRequests.isLatest discards superseded requests
       ...state,
       actionsUid,
       childUid,

@@ -40,6 +40,7 @@ export const openViewlet = async (state: PanelState, id: string, focus = false, 
     PendingDisposals.add(uid, currentChildUid)
   }
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- wrapCommand commits this result; reading newer state here would mix in another view's childUid
     ...state,
     actionsUid,
     childUid,

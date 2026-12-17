@@ -1,9 +1,13 @@
-import { expect, test } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { getComponentState } from '../src/parts/GetComponentState/GetComponentState.ts'
 import * as PanelStates from '../src/parts/PanelStates/PanelStates.ts'
 import { setComponentState } from '../src/parts/SetComponentState/SetComponentState.ts'
 import { createPanelViews } from '../test-utils/PanelViewTestHelpers.ts'
+
+beforeEach(() => {
+  PanelStates.clear()
+})
 
 test('gets and sets the live component state', async () => {
   const uid = 101
