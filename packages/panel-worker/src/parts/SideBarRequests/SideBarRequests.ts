@@ -13,3 +13,7 @@ export const start = (uid: number): number => {
 export const isLatest = (uid: number, requestId: number): boolean => {
   return latestRequestIds.get(uid) === requestId
 }
+
+export const getLatest = (uid: number): number | undefined => {
+  return latestRequestIds.get(uid)
+}
