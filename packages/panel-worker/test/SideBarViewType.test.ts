@@ -213,6 +213,70 @@ test('loadContent opens the active side bar view from the layout', async () => {
   expect(mockRpc.invocations.filter((invocation) => invocation.includes('Layout.getActiveSideBarView'))).toHaveLength(1)
 })
 
+test('loadContent keeps a view change requested while the active view is looked up', async () => {
+  const activeView = Promise.withResolvers<string>()
+  const lookupStarted = Promise.withResolvers<void>()
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async () => {},
+      'Layout.getActiveSideBarView': async () => {
+        lookupStarted.resolve()
+        return activeView.promise
+      },
+      'Layout.getSideBarViewInfo': async () => ({ showHeader: true }),
+      'Layout.getSideBarViewTitle': async () => '',
+    }),
+  )
+  const state = createSideBarState()
+  const load = loadContent(state, undefined)
+  await lookupStarted.promise
+  const changed = await handleSideBarViewletChange(state, 'Outline')
+  activeView.resolve('Explorer')
+  expect(await load).toBe(state)
+  expect(changed).toMatchObject({ currentViewletId: 'Outline' })
+  const created = mockRpc.invocations.filter((invocation) => invocation.includes('Layout.createSideBarViewlet'))
+  expect(created).toHaveLength(1)
+  expect(created[0][3]).toBe('Outline')
+})
+
+test('loadContent keeps a view change that is already opening in an empty side bar', async () => {
+  const create = Promise.withResolvers<void>()
+  const createStarted = Promise.withResolvers<void>()
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async () => {
+        createStarted.resolve()
+        await create.promise
+      },
+      'Layout.getActiveSideBarView': async () => 'Explorer',
+      'Layout.getSideBarViewInfo': async () => ({ showHeader: true }),
+      'Layout.getSideBarViewTitle': async () => '',
+    }),
+  )
+  const state = createSideBarState()
+  const change = handleSideBarViewletChange(state, 'Outline')
+  await createStarted.promise
+  expect(await loadContent(state, undefined)).toBe(state)
+  create.resolve()
+  expect(await change).toMatchObject({ currentViewletId: 'Outline' })
+  expect(mockRpc.invocations.filter((invocation) => invocation.includes('Layout.getActiveSideBarView'))).toHaveLength(0)
+})
+
+test('loadContent reloads the active view of a side bar that already shows a view', async () => {
+  using mockRpc = RendererWorker.registerMockRpc(
+    withApplicationExecute({
+      'Layout.createSideBarViewlet': async () => {},
+      'Layout.getActiveSideBarView': async () => 'Search',
+      'Layout.getSideBarViewInfo': async () => ({ showHeader: true }),
+      'Layout.getSideBarViewTitle': async () => '',
+      'SaveState.saveViewletStateWithStorageId': async () => {},
+    }),
+  )
+  const opened = await openSideBarViewlet(createSideBarState(), 'Explorer')
+  expect(await loadContent(opened, undefined)).toMatchObject({ currentViewletId: 'Search' })
+  expect(mockRpc.invocations.filter((invocation) => invocation.includes('Layout.createSideBarViewlet'))).toHaveLength(2)
+})
+
 test('openViewlet delegates side bar view changes to the layout', async () => {
   using mockRpc = RendererWorker.registerMockRpc(
     withApplicationExecute({
