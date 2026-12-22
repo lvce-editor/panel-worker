@@ -7,7 +7,7 @@ test('handlePanelLayoutChanged updates maximized', () => {
 
   const result = HandlePanelLayoutChanged.handlePanelLayoutChanged(state, { maximized: true })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     maximized: true,
   })

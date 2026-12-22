@@ -12,7 +12,7 @@ test('handleClickMaximize invokes Layout.maximizePanel', async () => {
   const result = await HandleClickMaximize.handleClickMaximize(state)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Layout.maximizePanel']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.maximizePanel']])
 })
 
 test('handleClickUnmaximize invokes Layout.unmaximizePanel', async () => {
@@ -24,5 +24,5 @@ test('handleClickUnmaximize invokes Layout.unmaximizePanel', async () => {
   const result = await HandleClickMaximize.handleClickUnmaximize(state)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Layout.unmaximizePanel']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.unmaximizePanel']])
 })

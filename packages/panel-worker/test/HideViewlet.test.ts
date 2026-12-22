@@ -9,8 +9,8 @@ test('hideViewlet supports older renderers without Viewlet.hide', async () => {
       throw new Error('command Viewlet.hide not found')
     },
   })
-  expect(await hideViewlet(12)).toEqual([])
-  expect(mockRpc.invocations).toEqual([
+  expect(await hideViewlet(12)).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.hide', 12],
     ['Viewlet.dispose', 12, true],
   ])
@@ -23,7 +23,7 @@ test('hideViewlet propagates cleanup failures without retrying disposal', async 
     },
   })
   await expect(hideViewlet(12)).rejects.toThrow('worker cleanup failed')
-  expect(mockRpc.invocations).toEqual([['Viewlet.hide', 12]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.hide', 12]])
 })
 
 test('hideViewlet falls back when an older renderer ignores an unknown command', async () => {
@@ -31,8 +31,8 @@ test('hideViewlet falls back when an older renderer ignores an unknown command',
     'Viewlet.dispose': async () => {},
     'Viewlet.hide': async () => {},
   })
-  expect(await hideViewlet(12)).toEqual([])
-  expect(mockRpc.invocations).toEqual([
+  expect(await hideViewlet(12)).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.hide', 12],
     ['Viewlet.dispose', 12, true],
   ])

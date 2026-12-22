@@ -49,7 +49,7 @@ test('create stores the view type and uses a hidden header for the secondary sid
 
 test('getSideBarDom renders the title area, actions and the active view', () => {
   const state = createSideBarState({ actionsUid: 7, childUid: 8, currentViewletId: 'Explorer', headerHeight: 35 })
-  expect(getSideBarDom(state)).toEqual([
+  expect(getSideBarDom(state)).toStrictEqual([
     { childCount: 2, className: 'SideBar', type: 4 },
     { childCount: 2, className: 'SideBarTitleArea', type: 4 },
     { childCount: 1, className: 'SideBarTitleAreaTitle', type: 22 },
@@ -63,14 +63,14 @@ test('getSideBarDom prefers the view title and omits a hidden header', () => {
   const withTitle = createSideBarState({ childUid: 8, currentViewletId: 'ext.view', headerHeight: 35, title: 'My View' })
   expect(getSideBarDom(withTitle)[3]).toMatchObject({ text: 'My View' })
   const withoutHeader = createSideBarState({ childUid: 8, headerHeight: 0 })
-  expect(getSideBarDom(withoutHeader)).toEqual([
+  expect(getSideBarDom(withoutHeader)).toStrictEqual([
     { childCount: 1, className: 'SideBar', type: 4 },
     { type: 100, uid: 8 },
   ])
 })
 
 test('getSecondarySideBarDom renders only the active view', () => {
-  expect(getSecondarySideBarDom(createSideBarState({ childUid: 9, viewType: 'secondarySideBar' }))).toEqual([
+  expect(getSecondarySideBarDom(createSideBarState({ childUid: 9, viewType: 'secondarySideBar' }))).toStrictEqual([
     { childCount: 1, className: 'SideBar SecondarySideBar', type: 4 },
     { type: 100, uid: 9 },
   ])
@@ -103,13 +103,13 @@ test('openSideBarViewlet creates the view below the title area and retires the p
     random.mockRestore()
   }
   expect(result).toMatchObject({ actionsUid: 22, childUid: 21, currentViewletId: 'Search', headerHeight: 35, title: '' })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['SaveState.saveViewletStateWithStorageId', 12, 'Explorer'],
     ['Application.execute', 'app', 'Layout.getSideBarViewInfo', 'Search'],
     ['Application.execute', 'app', 'Layout.createSideBarViewlet', 'Search', 21, 22, { height: 465, width: 300, x: 50, y: 65 }, false, [], true, 900],
     ['Application.execute', 'app', 'Layout.getSideBarViewTitle', 21],
   ])
-  expect(PendingDisposals.take(900)).toEqual([12])
+  expect(PendingDisposals.take(900)).toStrictEqual([12])
 })
 
 test('openSideBarViewlet uses the full height and title of extension views without a header', async () => {
@@ -123,7 +123,7 @@ test('openSideBarViewlet uses the full height and title of extension views witho
   const state = createSideBarState()
   const result = await openSideBarViewlet(state, 'test.view', { restore: false })
   expect(result).toMatchObject({ currentViewletId: 'test.view', extensionId: 'test.extension', headerHeight: 0, title: 'Custom' })
-  expect(mockRpc.invocations[1][6]).toEqual({ height: 500, width: 300, x: 50, y: 30 })
+  expect(mockRpc.invocations[1][6]).toStrictEqual({ height: 500, width: 300, x: 50, y: 30 })
 })
 
 test('openSideBarViewlet disposes a view that finished loading after a newer request', async () => {
@@ -173,7 +173,7 @@ test('handleSideBarViewletChange only applies to the primary side bar', async ()
   expect(await handleSideBarViewletChange(secondary, 'Search')).toBe(secondary)
   const result = await handleSideBarViewletChange(createSideBarState(), 'References', false, 'file:///test.ts')
   expect(result.currentViewletId).toBe('References')
-  expect(mockRpc.invocations.at(-2)?.[8]).toEqual(['file:///test.ts'])
+  expect(mockRpc.invocations.at(-2)?.[8]).toStrictEqual(['file:///test.ts'])
 })
 
 test('handleSecondarySideBarViewletChange ignores the active view', async () => {
@@ -289,7 +289,7 @@ test('openViewlet delegates side bar view changes to the layout', async () => {
   expect(await openViewlet(sideBar, 'Search', true, { query: 'x' })).toBe(sideBar)
   const secondary = createSideBarState({ viewType: 'secondarySideBar' })
   expect(await openViewlet(secondary, 'ComponentState')).toBe(secondary)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.openSideBarViewlet', 'Search', true, { query: 'x' }],
     ['Layout.showSecondarySideBar'],
     ['Layout.openSecondarySideBarViewlet', 'ComponentState'],
@@ -305,7 +305,7 @@ test('resize places side bar views below the title area', async () => {
   const state = createSideBarState({ childUid: 5, headerHeight: 35 })
   const result = await resize(state, { height: 600 })
   expect(result.height).toBe(600)
-  expect(mockRpc.invocations).toEqual([['Viewlet.resize', 5, { height: 565, width: 300, x: 50, y: 65 }]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.resize', 5, { height: 565, width: 300, x: 50, y: 65 }]])
 })
 
 test('resize applies the side bar view resize commands', async () => {
@@ -317,7 +317,7 @@ test('resize applies the side bar view resize commands', async () => {
   })
   const state = createSideBarState({ childUid: 5, headerHeight: 35 })
   await resize(state, { height: 600 })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.resize', 5, { height: 565, width: 300, x: 50, y: 65 }],
     ['Viewlet.applyCommands', childCommands],
   ])
@@ -334,7 +334,7 @@ test('focus forwards focus to the active view', async () => {
   expect(await focus(empty)).toBe(empty)
   await focus(createSideBarState({ childUid: 3, currentViewletId: 'Explorer' }))
   await focus(createSideBarState({ applicationId: 'preview', childUid: 3, currentViewletId: 'Explorer' }))
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Application.execute', 'app', 'Explorer.focus'],
     ['Application.execute', 'preview', 'Explorer.focus'],
   ])

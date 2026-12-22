@@ -32,11 +32,11 @@ test('saveState should return persisted state with currentViewletId and hidden v
 
   const result = await saveState(state)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     currentViewletId: 'Output',
     hiddenViews: ['Problems'],
   })
-  expect(mockRpc.invocations).toEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Output']])
+  expect(mockRpc.invocations).toStrictEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Output']])
 })
 
 test('saveState should not include unrelated state properties', async () => {
@@ -70,7 +70,7 @@ test('saveState should not include unrelated state properties', async () => {
   expect(result).not.toHaveProperty('selectedIndex')
   expect(result).not.toHaveProperty('x')
   expect(result).not.toHaveProperty('y')
-  expect(mockRpc.invocations).toEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Problems']])
+  expect(mockRpc.invocations).toStrictEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Problems']])
 })
 
 test('saveState should preserve empty currentViewletId value', async () => {
@@ -96,7 +96,7 @@ test('saveState should preserve empty currentViewletId value', async () => {
 
   const result = await saveState(state)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     currentViewletId: '',
     hiddenViews: [],
   })

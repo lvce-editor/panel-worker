@@ -40,9 +40,9 @@ test('toggleViewVisibility restores a hidden view without duplicating it', async
 
   const result = await toggleViewVisibility(state, 'Output')
 
-  expect(result.views).toEqual(createPanelViews('Problems', 'Output', 'Debug Console'))
+  expect(result.views).toStrictEqual(createPanelViews('Problems', 'Output', 'Debug Console'))
   expect(result.selectedIndex).toBe(2)
-  expect(result.hiddenViews).toEqual([])
+  expect(result.hiddenViews).toStrictEqual([])
 })
 
 test('toggleViewVisibility selects the next visible view when hiding the active view', async () => {

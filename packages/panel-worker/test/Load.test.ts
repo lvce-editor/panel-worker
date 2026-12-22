@@ -229,7 +229,7 @@ test.each([undefined, {}])(
     expect(result.currentViewletId).toBe('Output')
     expect(result.views.some((view) => view.id === 'Ports')).toBe(true)
     expect(result.views.some((view) => view.id === 'Debug Console')).toBe(false)
-    expect(result.hiddenViews).toEqual(['Debug Console'])
+    expect(result.hiddenViews).toStrictEqual(['Debug Console'])
     expect(mockRpc.invocations).toContainEqual([
       'Application.execute',
       'app',

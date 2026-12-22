@@ -1,14 +1,16 @@
 import { RendererProcess } from '@lvce-editor/rpc-registry'
 import type { RenderResult } from '../RenderResult/RenderResult.ts'
 import * as ApplyRender from '../ApplyRender/ApplyRender.ts'
+import * as Diff2 from '../Diff2/Diff2.ts'
 import { hideViewlet } from '../HideViewlet/HideViewlet.ts'
-import * as SourceControlStates from '../PanelStates/PanelStates.ts'
+import * as PanelStates from '../PanelStates/PanelStates.ts'
 import * as PendingDisposals from '../PendingDisposals/PendingDisposals.ts'
 
 export const render2 = async (uid: number, diffResult: readonly number[]): Promise<readonly RenderResult[]> => {
-  const { newState, oldState } = SourceControlStates.get(uid)
-  SourceControlStates.set(uid, newState, newState)
-  const commands = [...ApplyRender.applyRender(oldState, newState, diffResult)]
+  const pendingDiffs = [...new Set([...diffResult, ...Diff2.diff2(uid)])]
+  const { newState, oldState } = PanelStates.get(uid)
+  PanelStates.set(uid, newState, newState)
+  const commands = [...ApplyRender.applyRender(oldState, newState, pendingDiffs)]
   // Keep referenced DOM nodes until the parent patches have replaced them.
   for (const childUid of PendingDisposals.take(uid)) {
     commands.push(...(await hideViewlet(childUid)))

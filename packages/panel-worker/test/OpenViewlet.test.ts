@@ -28,11 +28,11 @@ test('openViewlet saves the active child before creating its replacement', async
     random.mockRestore()
   }
 
-  expect(mockRpc.invocations[0]).toEqual(['SaveState.saveViewletStateWithStorageId', 12, 'Problems'])
-  expect(mockRpc.invocations[1].slice(0, 4)).toEqual(['Application.execute', 'app', 'Layout.createPanelViewlet', 'Output'])
+  expect(mockRpc.invocations[0]).toStrictEqual(['SaveState.saveViewletStateWithStorageId', 12, 'Problems'])
+  expect(mockRpc.invocations[1].slice(0, 4)).toStrictEqual(['Application.execute', 'app', 'Layout.createPanelViewlet', 'Output'])
   expect(mockRpc.invocations).toHaveLength(2)
   const { uid } = state
-  expect(PendingDisposals.take(uid)).toEqual([12])
+  expect(PendingDisposals.take(uid)).toStrictEqual([12])
 })
 
 test('openViewlet does not dispose a missing active child', async () => {
@@ -48,7 +48,7 @@ test('openViewlet does not dispose a missing active child', async () => {
   await openViewlet(state, 'Problems')
 
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0].slice(0, 4)).toEqual(['Application.execute', 'app', 'Layout.createPanelViewlet', 'Problems'])
+  expect(mockRpc.invocations[0].slice(0, 4)).toStrictEqual(['Application.execute', 'app', 'Layout.createPanelViewlet', 'Problems'])
 })
 
 test('openViewlet ignores views that are not available', async () => {
@@ -66,7 +66,7 @@ test('openViewlet ignores views that are not available', async () => {
   const result = await openViewlet(state, 'Ports')
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('creates a child in the panel application so it inherits extension services', async () => {
@@ -74,5 +74,5 @@ test('creates a child in the panel application so it inherits extension services
   const state = { ...createDefaultState(), applicationId: 'preview', views: createPanelViews('Output') }
   await openViewlet(state, 'Output')
   expect(rpc.invocations).toHaveLength(1)
-  expect(rpc.invocations[0].slice(0, 4)).toEqual(['Application.execute', 'preview', 'Layout.createPanelViewlet', 'Output'])
+  expect(rpc.invocations[0].slice(0, 4)).toStrictEqual(['Application.execute', 'preview', 'Layout.createPanelViewlet', 'Output'])
 })

@@ -6,7 +6,7 @@ import { getGlobalActionsDom } from '../src/parts/GetGlobalActionsDom/GetGlobalA
 test('getGlobalActionsDom should render maximize and close toolbar actions', () => {
   const dom = getGlobalActionsDom({ maximized: false })
 
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 2,
       className: 'PanelToolBar',
@@ -45,7 +45,7 @@ test('getGlobalActionsDom should render maximize and close toolbar actions', () 
 test('getGlobalActionsDom should render unmaximize and close toolbar actions when maximized', () => {
   const dom = getGlobalActionsDom({ maximized: true })
 
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 2,
       className: 'PanelToolBar',

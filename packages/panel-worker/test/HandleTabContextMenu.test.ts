@@ -18,7 +18,7 @@ test('handleTabContextMenu shows the tab context menu', async () => {
   const result = await handleTabContextMenu(state, 2, 10, 20)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ContextMenu.show2',
       42,

@@ -18,7 +18,7 @@ test('gets and sets the live component state', async () => {
   expect(getComponentState(uid)).toBe(oldState)
   await setComponentState(uid, newState)
 
-  expect(PanelStates.get(uid)).toEqual({ newState, oldState, scheduledState: newState })
+  expect(PanelStates.get(uid)).toStrictEqual({ newState, oldState, scheduledState: newState })
 })
 
 test('rejects invalid live component state', async () => {
