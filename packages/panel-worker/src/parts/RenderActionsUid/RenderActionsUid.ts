@@ -1,10 +1,8 @@
 import type { PanelState } from '../PanelState/PanelState.ts'
 import type { RenderResult } from '../RenderResult/RenderResult.ts'
 
-export const renderActionsUid = (oldState: PanelState, newState: PanelState): RenderResult => {
-  const oldActionsUid = oldState.actionsUid
-  if (oldActionsUid <= 0 || oldActionsUid === newState.actionsUid) {
-    return []
-  }
-  return ['Viewlet.dispose', oldActionsUid]
+// The replaced child viewlet disposes its actions root. Disposing the old actions uid here
+// as well would dispose the same root twice.
+export const renderActionsUid = (_oldState: PanelState, _newState: PanelState): RenderResult => {
+  return []
 }
