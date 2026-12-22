@@ -27,7 +27,7 @@ test('getPanelDom should render panel with tabs and fallback actions div when ac
 
   const dom = getPanelDom(state)
 
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 2,
       className: 'Panel',
@@ -140,7 +140,7 @@ test('getPanelDom should render actions reference when actions uid is set', () =
     uid: 42,
   })
 
-  expect(dom.at(-1)).toEqual({
+  expect(dom.at(-1)).toStrictEqual({
     type: VirtualDomElements.Reference,
     uid: 99,
   })

@@ -9,7 +9,7 @@ test('saveViewletState saves a panel child under its stable viewlet id', async (
 
   await saveViewletState(12, 'Problems')
 
-  expect(mockRpc.invocations).toEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Problems']])
+  expect(mockRpc.invocations).toStrictEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Problems']])
 })
 
 test('saveViewletState ignores an uninitialized panel child', async () => {
@@ -19,7 +19,7 @@ test('saveViewletState ignores an uninitialized panel child', async () => {
 
   await saveViewletState(0, '')
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('saveViewletState supports renderers without the save command', async () => {
@@ -27,7 +27,7 @@ test('saveViewletState supports renderers without the save command', async () =>
 
   await expect(saveViewletState(12, 'Problems')).resolves.toBeUndefined()
 
-  expect(mockRpc.invocations).toEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Problems']])
+  expect(mockRpc.invocations).toStrictEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Problems']])
 })
 
 test('saveViewletState propagates other renderer failures', async () => {
@@ -38,5 +38,5 @@ test('saveViewletState propagates other renderer failures', async () => {
   })
 
   await expect(saveViewletState(12, 'Problems')).rejects.toThrow('storage unavailable')
-  expect(mockRpc.invocations).toEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Problems']])
+  expect(mockRpc.invocations).toStrictEqual([['SaveState.saveViewletStateWithStorageId', 12, 'Problems']])
 })

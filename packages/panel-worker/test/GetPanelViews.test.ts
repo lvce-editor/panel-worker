@@ -5,13 +5,13 @@ import * as ViewletModuleId from '../src/parts/ViewletModuleId/ViewletModuleId.t
 import { createPanelViews } from '../test-utils/PanelViewTestHelpers.ts'
 
 test('getPanelViews should omit Ports for local workspaces', () => {
-  expect(getPanelViews()).toEqual(
+  expect(getPanelViews()).toStrictEqual(
     createPanelViews(ViewletModuleId.Problems, ViewletModuleId.Output, ViewletModuleId.DebugConsole, ViewletModuleId.Terminals),
   )
 })
 
 test('getPanelViews should include Ports for remote ssh workspaces', () => {
-  expect(getPanelViews('remote-ssh://host/workspace')).toEqual(
+  expect(getPanelViews('remote-ssh://host/workspace')).toStrictEqual(
     createPanelViews(
       ViewletModuleId.Problems,
       ViewletModuleId.Output,
@@ -23,13 +23,13 @@ test('getPanelViews should include Ports for remote ssh workspaces', () => {
 })
 
 test('getPanelViews should omit Terminals on web', () => {
-  expect(getPanelViews('', PlatformType.Web)).toEqual(
+  expect(getPanelViews('', PlatformType.Web)).toStrictEqual(
     createPanelViews(ViewletModuleId.Problems, ViewletModuleId.Output, ViewletModuleId.DebugConsole),
   )
 })
 
 test('getPanelViews should omit Terminals and include Ports for remote ssh workspaces on web', () => {
-  expect(getPanelViews('remote-ssh://host/workspace', PlatformType.Web)).toEqual(
+  expect(getPanelViews('remote-ssh://host/workspace', PlatformType.Web)).toStrictEqual(
     createPanelViews(ViewletModuleId.Problems, ViewletModuleId.Output, ViewletModuleId.DebugConsole, ViewletModuleId.Ports),
   )
 })
@@ -42,7 +42,7 @@ test('getPanelViews should return a new array on every call', () => {
   const views1 = getPanelViews()
   const views2 = getPanelViews()
 
-  expect(views1).toEqual(views2)
+  expect(views1).toStrictEqual(views2)
   expect(views1).not.toBe(views2)
 })
 
@@ -51,11 +51,11 @@ test('getPanelViews includes Ports for Codespaces workspaces', () => {
 })
 
 test('getPanelViews marks builtin view descriptors', () => {
-  expect(getPanelViews()[0]).toEqual({ id: ViewletModuleId.Problems, name: 'Problems', type: 'builtin' })
+  expect(getPanelViews()[0]).toStrictEqual({ id: ViewletModuleId.Problems, name: 'Problems', type: 'builtin' })
 })
 
 test('getPanelViews keeps terminals available for remote server browser workspaces', () => {
-  expect(getPanelViews('remote-server://host/workspace', PlatformType.Web)).toEqual(
+  expect(getPanelViews('remote-server://host/workspace', PlatformType.Web)).toStrictEqual(
     createPanelViews(ViewletModuleId.Problems, ViewletModuleId.Output, ViewletModuleId.DebugConsole, ViewletModuleId.Terminals),
   )
 })

@@ -21,13 +21,13 @@ test('render2 replaces child references before disposing every retired child DOM
 
   expect(commands).toHaveLength(3)
   expect(commands[0][1]).toBe(100)
-  expect(commands.slice(1)).toEqual([
+  expect(commands.slice(1)).toStrictEqual([
     ['Viewlet.dispose', 101],
     ['Viewlet.dispose', 102],
   ])
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.hide', 101],
     ['Viewlet.hide', 102],
   ])
-  expect(await render2(100, [])).toEqual([])
+  expect(await render2(100, [])).toStrictEqual([])
 })

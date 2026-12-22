@@ -16,7 +16,7 @@ test('createViewlet should invoke Layout.createPanelViewlet with expected argume
 
   await CreateViewlet.createViewlet(viewletModuleId, editorUid, tabId, actionsUid, bounds, uri, false)
 
-  expect(mockRpc.invocations).toEqual([['Layout.createPanelViewlet', viewletModuleId, editorUid, tabId, actionsUid, bounds, uri, false]])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.createPanelViewlet', viewletModuleId, editorUid, tabId, actionsUid, bounds, uri, false]])
 })
 
 test('createViewlet should propagate rpc errors', async () => {
@@ -29,7 +29,7 @@ test('createViewlet should propagate rpc errors', async () => {
   const promise = CreateViewlet.createViewlet('test.viewlet', 1, 2, 3, { height: 10, width: 10, x: 0, y: 0 }, 'file:///test', true)
 
   await expect(promise).rejects.toThrow('failed to create viewlet')
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.createPanelViewlet', 'test.viewlet', 1, 2, 3, { height: 10, width: 10, x: 0, y: 0 }, 'file:///test', true],
   ])
 })

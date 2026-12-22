@@ -23,7 +23,7 @@ test('renderIncremental should return SetPatches command with empty patches when
 
   const result = renderIncremental(state, state)
 
-  expect(result).toEqual([ViewletCommand.SetPatches, 1, []])
+  expect(result).toStrictEqual([ViewletCommand.SetPatches, 1, []])
 })
 
 test('renderIncremental should return patches when tab selection changes', () => {

@@ -8,7 +8,7 @@ test('sets the Problems badge to the current problem count', () => {
     hasEditor: true,
     problemCount: 7,
   })
-  expect(result.badgeCounts).toEqual({ Problems: 7 })
+  expect(result.badgeCounts).toStrictEqual({ Problems: 7 })
 })
 
 test('clears the Problems badge when there is no active editor', () => {
@@ -20,7 +20,7 @@ test('clears the Problems badge when there is no active editor', () => {
     hasEditor: false,
     problemCount: 7,
   })
-  expect(result.badgeCounts).toEqual({ Problems: 0 })
+  expect(result.badgeCounts).toStrictEqual({ Problems: 0 })
 })
 
 test('returns the same state when the Problems badge is unchanged', () => {

@@ -17,7 +17,7 @@ test('renderActionsUid should return dispose command for old actions uid when ac
 
   const result = renderActionsUid(oldState, newState)
 
-  expect(result).toEqual(['Viewlet.dispose', 5])
+  expect(result).toStrictEqual(['Viewlet.dispose', 5])
 })
 
 test('renderActionsUid should return empty array when actionsUid is unchanged', () => {
@@ -34,7 +34,7 @@ test('renderActionsUid should return empty array when actionsUid is unchanged', 
 
   const result = renderActionsUid(oldState, newState)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('renderActionsUid should return empty array when old actions uid is not a mounted viewlet', () => {
@@ -51,5 +51,5 @@ test('renderActionsUid should return empty array when old actions uid is not a m
 
   const result = renderActionsUid(oldState, newState)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })

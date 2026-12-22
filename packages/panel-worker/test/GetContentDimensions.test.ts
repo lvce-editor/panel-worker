@@ -31,7 +31,7 @@ test('getContentDimensions should derive bounds from header height in state', ()
     y: 20,
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     height: 165,
     width: 300,
     x: 10,

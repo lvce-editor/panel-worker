@@ -21,7 +21,7 @@ test('selectIndex focuses the selected panel view with the requested uri', async
 
   const result = await SelectIndex.selectIndex(state, 1, 'file:///workspace/folder')
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'Application.execute',
       'app',
@@ -56,5 +56,5 @@ test('selectIndex ignores an unavailable index', async () => {
   const result = await SelectIndex.selectIndex(state, 2)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

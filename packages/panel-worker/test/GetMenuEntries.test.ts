@@ -21,7 +21,7 @@ test('getMenuEntries returns panel tab context menu entries', () => {
   const result: readonly MenuEntry[] = getMenuEntries(state, props)
 
   expect(result).toHaveLength(7)
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     args: ['Problems'],
     command: 'Panel.toggleViewVisibility',
     flags: MenuItemFlags.Checked,
@@ -31,13 +31,13 @@ test('getMenuEntries returns panel tab context menu entries', () => {
   expect(result[1].flags).toBe(MenuItemFlags.Checked)
   expect(result[2].flags).toBe(MenuItemFlags.Checked)
   expect(result[3].flags).toBe(MenuItemFlags.Checked)
-  expect(result[5]).toEqual({
+  expect(result[5]).toStrictEqual({
     command: 'Layout.maximizePanel',
     flags: MenuItemFlags.None,
     id: 'panel.maximize',
     label: 'Maximize Panel',
   })
-  expect(result[6]).toEqual({
+  expect(result[6]).toStrictEqual({
     command: 'Layout.hidePanel',
     flags: MenuItemFlags.None,
     id: 'panel.hide',
@@ -55,7 +55,7 @@ test('getMenuEntries returns empty array for unsupported menu id', () => {
 
   const result = getMenuEntries(state, props)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getMenuEntries uses the view ID for commands and the view name for labels', () => {
@@ -67,7 +67,7 @@ test('getMenuEntries uses the view ID for commands and the view name for labels'
   }
   const props: ContextMenuProps = { menuId: MenuEntryId.Tab }
 
-  expect(getMenuEntries(state, props)[0]).toEqual({
+  expect(getMenuEntries(state, props)[0]).toStrictEqual({
     args: ['publisher.extension-view'],
     command: 'Panel.toggleViewVisibility',
     flags: MenuItemFlags.Checked,

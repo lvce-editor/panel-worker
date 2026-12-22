@@ -55,7 +55,7 @@ test('diff2 should return empty diff when relevant state is unchanged', () => {
 
   const result = Diff2.diff2(uid)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('diff2 should return RenderIncremental diff when assetDir changes', () => {
@@ -102,7 +102,7 @@ test('diff2 should return RenderIncremental diff when assetDir changes', () => {
 
   const result = Diff2.diff2(uid)
 
-  expect(result).toEqual([DiffType.RenderIncremental])
+  expect(result).toStrictEqual([DiffType.RenderIncremental])
 })
 
 test('diff2 should return RenderIncremental diff when badge counts change', () => {
@@ -121,7 +121,7 @@ test('diff2 should return RenderIncremental diff when badge counts change', () =
 
   const result = Diff2.diff2(uid)
 
-  expect(result).toEqual([DiffType.RenderIncremental])
+  expect(result).toStrictEqual([DiffType.RenderIncremental])
 })
 
 test('diff2 should not render a child disposal when childUid changes', () => {
@@ -168,7 +168,7 @@ test('diff2 should not render a child disposal when childUid changes', () => {
 
   const result = Diff2.diff2(uid)
 
-  expect(result).toEqual([DiffType.RenderIncremental])
+  expect(result).toStrictEqual([DiffType.RenderIncremental])
 })
 
 test('diff2 should return RenderIncremental and RenderActionsUid when actionsUid changes', () => {
@@ -215,5 +215,5 @@ test('diff2 should return RenderIncremental and RenderActionsUid when actionsUid
 
   const result = Diff2.diff2(uid)
 
-  expect(result).toEqual([DiffType.RenderIncremental, DiffType.RenderActionsUid])
+  expect(result).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderActionsUid])
 })

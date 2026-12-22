@@ -34,12 +34,12 @@ test('resize should merge dimensions into state and call Viewlet.resize', async 
 
   const result = await Resize.resize(state, dimensions)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     ...dimensions,
   })
   expect(result).not.toBe(state)
-  expect(mockRpc.invocations).toEqual([['Viewlet.resize', 7, dimensions]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.resize', 7, dimensions]])
 })
 
 test('resize should keep unrelated fields unchanged', async () => {
@@ -73,10 +73,10 @@ test('resize should keep unrelated fields unchanged', async () => {
 
   expect(result.currentViewletId).toBe('abc')
   expect(result.selectedIndex).toBe(2)
-  expect(result.views).toEqual(createPanelViews('PROBLEMS', 'OUTPUT'))
+  expect(result.views).toStrictEqual(createPanelViews('PROBLEMS', 'OUTPUT'))
   expect(result.x).toBe(50)
   expect(result.y).toBe(75)
-  expect(mockRpc.invocations).toEqual([['Viewlet.resize', 5, dimensions]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.resize', 5, dimensions]])
 })
 
 test('resize should apply the panel view resize commands', async () => {
@@ -95,7 +95,7 @@ test('resize should apply the panel view resize commands', async () => {
 
   await Resize.resize(state, dimensions)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.resize', 7, dimensions],
     ['Viewlet.applyCommands', childCommands],
   ])

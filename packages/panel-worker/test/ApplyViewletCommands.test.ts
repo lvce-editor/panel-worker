@@ -7,14 +7,14 @@ test('applyViewletCommands applies non-empty commands', async () => {
     'Viewlet.applyCommands': async () => {},
   })
   await applyViewletCommands([['Viewlet.commitPending', 5, 1]])
-  expect(mockRpc.invocations).toEqual([['Viewlet.applyCommands', [['Viewlet.commitPending', 5, 1]]]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.applyCommands', [['Viewlet.commitPending', 5, 1]]]])
 })
 
 test('applyViewletCommands skips empty commands', async () => {
   using mockRpc = RendererWorker.registerMockRpc({})
   await applyViewletCommands([])
   await applyViewletCommands(undefined)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('applyViewletCommands tolerates renderer workers without Viewlet.applyCommands', async () => {
