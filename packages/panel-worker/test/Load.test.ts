@@ -176,7 +176,8 @@ test('loadContent updates Ports availability across workspace changes', async ()
   } finally {
     random.mockRestore()
   }
-  expect(mockRpc.invocations.filter(([method]) => method === 'Application.execute')).toHaveLength(4)
+  // Only the fallback from Ports to Problems replaces the visible view.
+  expect(mockRpc.invocations.filter(([method]) => method === 'Application.execute')).toHaveLength(1)
 })
 
 test('loadContent restores hidden panel views and selects a visible view', async () => {
@@ -215,35 +216,23 @@ test('loadContent restores hidden panel views and selects a visible view', async
   ])
 })
 
-test.each([undefined, {}])(
-  'workspace refresh preserves the selected Output panel and hidden views without saved preferences: %p',
-  async (savedState) => {
-    using mockRpc = RendererWorker.registerMockRpc({
-      'Application.execute': async () => {},
-      'Layout.createPanelViewlet': async () => {},
-      'SaveState.saveViewletStateWithStorageId': async () => {},
-      'Viewlet.dispose': async () => {},
-    })
-    const state = { ...createState(), currentViewletId: 'Output', hiddenViews: ['Debug Console'] }
-    const result = await loadContent(state, savedState, 'codespaces://happy-cat/workspaces/project')
-    expect(result.currentViewletId).toBe('Output')
-    expect(result.views.some((view) => view.id === 'Ports')).toBe(true)
-    expect(result.views.some((view) => view.id === 'Debug Console')).toBe(false)
-    expect(result.hiddenViews).toStrictEqual(['Debug Console'])
-    expect(mockRpc.invocations).toContainEqual([
-      'Application.execute',
-      'app',
-      'Layout.createPanelViewlet',
-      'Output',
-      expect.any(Number),
-      expect.any(Number),
-      expect.any(Number),
-      expect.any(Object),
-      '',
-      false,
-    ])
-  },
-)
+test.each([undefined, {}])('workspace refresh keeps the visible Output panel and hidden views without saved preferences: %p', async (savedState) => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
+    'Layout.createPanelViewlet': async () => {},
+    'SaveState.saveViewletStateWithStorageId': async () => {},
+    'Viewlet.dispose': async () => {},
+  })
+  const state = { ...createState(), currentViewletId: 'Output', hiddenViews: ['Debug Console'] }
+  const result = await loadContent(state, savedState, 'codespaces://happy-cat/workspaces/project')
+  expect(result.currentViewletId).toBe('Output')
+  expect(result.views.some((view) => view.id === 'Ports')).toBe(true)
+  expect(result.views.some((view) => view.id === 'Debug Console')).toBe(false)
+  expect(result.hiddenViews).toStrictEqual(['Debug Console'])
+  expect(result.childUid).toBe(12)
+  expect(result.selectedIndex).toBe(1)
+  expect(mockRpc.invocations).toStrictEqual([])
+})
 
 test('explicit saved panel selection takes precedence over the current panel', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
@@ -270,4 +259,17 @@ test('explicit saved panel selection takes precedence over the current panel', a
     '',
     false,
   ])
+})
+
+test('loadContent opens the default view when the panel has no view yet', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
+    'Layout.createPanelViewlet': async () => {},
+    'SaveState.saveViewletStateWithStorageId': async () => {},
+    'Viewlet.dispose': async () => {},
+  })
+  const { childUid } = createDefaultState()
+  const result = await loadContent({ ...createState(), childUid, currentViewletId: 'Problems' }, undefined, 'file:///workspace')
+  expect(result.currentViewletId).toBe('Problems')
+  expect(mockRpc.invocations.filter(([method]) => method === 'Application.execute')).toHaveLength(1)
 })
