@@ -38,6 +38,7 @@ export const commandMap = {
   'Panel.getMenuIds': getMenuIds,
   'Panel.handleBlur': wrapCommand(LoadContent.handleBlur),
   'Panel.handleClickClose': wrapCommand(LoadContent.handleClickClose),
+  'Panel.handleClickCloseSecondarySideBar': wrapCommand(LoadContent.handleClickCloseSecondarySideBar),
   'Panel.handleClickMaximize': wrapCommand(LoadContent.handleClickMaximize),
   'Panel.handleClickUnmaximize': wrapCommand(LoadContent.handleClickUnmaximize),
   'Panel.handleFilterInput': wrapCommand(LoadContent.handleFilterInput),

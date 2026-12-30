@@ -9,7 +9,7 @@ test('connects the view directly to the renderer process', async () => {
   let forwardedCommandCount = 0
   const forwardRendererWorkerCommand = jest.fn((_method: string) => {
     forwardedCommandCount++
-    if (forwardedCommandCount === 3) {
+    if (forwardedCommandCount === 4) {
       resolveForwardedCommand()
     }
   })
@@ -54,10 +54,12 @@ test('connects the view directly to the renderer process', async () => {
   await rendererProcessRpc.invoke('Viewlet.executeViewletCommand', 7, 'handleClickClose')
   await rendererProcessRpc.invoke('Viewlet.executeViewletCommand', 7, 'handleClickMaximize')
   await rendererProcessRpc.invoke('Viewlet.executeViewletCommand', 7, 'handleClickUnmaximize')
+  await rendererProcessRpc.invoke('Viewlet.executeViewletCommand', 7, 'handleClickCloseSecondarySideBar')
   await forwardedCommand
   expect(forwardRendererWorkerCommand).toHaveBeenNthCalledWith(1, 'Layout.hidePanel')
   expect(forwardRendererWorkerCommand).toHaveBeenNthCalledWith(2, 'Layout.maximizePanel')
   expect(forwardRendererWorkerCommand).toHaveBeenNthCalledWith(3, 'Layout.unmaximizePanel')
+  expect(forwardRendererWorkerCommand).toHaveBeenNthCalledWith(4, 'Layout.hideSecondarySideBar')
   expect(handleClickClose).not.toHaveBeenCalled()
   expect(handleClickMaximize).not.toHaveBeenCalled()
   expect(handleClickUnmaximize).not.toHaveBeenCalled()

@@ -3,6 +3,7 @@ import { RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
 
 const layoutCommands: Readonly<Record<string, string>> = {
   handleClickClose: 'Layout.hidePanel',
+  handleClickCloseSecondarySideBar: 'Layout.hideSecondarySideBar',
   handleClickMaximize: 'Layout.maximizePanel',
   handleClickUnmaximize: 'Layout.unmaximizePanel',
 }

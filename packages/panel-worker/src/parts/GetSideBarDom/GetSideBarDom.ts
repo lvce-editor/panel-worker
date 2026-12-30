@@ -2,7 +2,9 @@ import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import { mergeClassNames, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { PanelState } from '../PanelState/PanelState.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
+import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import { getActionsDom } from '../GetActionsDom/GetActionsDom.ts'
+import * as PanelStrings from '../PanelStrings/PanelStrings.ts'
 
 const titleAreaNode: VirtualDomNode = {
   childCount: 2,
@@ -17,8 +19,27 @@ const titleNode: VirtualDomNode = {
 }
 
 const secondarySideBarNode: VirtualDomNode = {
-  childCount: 1,
+  childCount: 2,
   className: mergeClassNames(ClassNames.SideBar, ClassNames.SecondarySideBar),
+  type: VirtualDomElements.Div,
+}
+
+const secondarySideBarCloseButtonClassName = mergeClassNames(ClassNames.IconButton, ClassNames.SecondarySideBarCloseButton)
+
+const secondarySideBarCloseIconClassName = mergeClassNames(ClassNames.MaskIcon, ClassNames.MaskIconClose)
+
+const getSecondarySideBarCloseButtonNode = (): VirtualDomNode => ({
+  ariaLabel: PanelStrings.closeSecondarySideBar(),
+  childCount: 1,
+  className: secondarySideBarCloseButtonClassName,
+  onClick: DomEventListenerFunctions.HandleClickCloseSecondarySideBar,
+  title: PanelStrings.closeSecondarySideBar(),
+  type: VirtualDomElements.Button,
+})
+
+const secondarySideBarCloseIconNode: VirtualDomNode = {
+  childCount: 0,
+  className: secondarySideBarCloseIconClassName,
   type: VirtualDomElements.Div,
 }
 
@@ -46,6 +67,7 @@ export const getSideBarDom = (state: PanelState): readonly VirtualDomNode[] => {
   ]
 }
 
+// The close button follows the hosted view so the view keeps its DOM position (a positional diff would replace it otherwise).
 export const getSecondarySideBarDom = (state: PanelState): readonly VirtualDomNode[] => {
   const { childUid } = state
   return [
@@ -54,5 +76,7 @@ export const getSecondarySideBarDom = (state: PanelState): readonly VirtualDomNo
       type: VirtualDomElements.Reference,
       uid: childUid,
     },
+    getSecondarySideBarCloseButtonNode(),
+    secondarySideBarCloseIconNode,
   ]
 }

@@ -22,6 +22,10 @@ export const renderEventListeners = (): readonly RenderedEventListener[] => {
       params: ['handleClickClose'],
     },
     {
+      name: DomEventListenersFunctions.HandleClickCloseSecondarySideBar,
+      params: ['handleClickCloseSecondarySideBar'],
+    },
+    {
       name: DomEventListenersFunctions.HandleClickSelectTab,
       params: ['selectIndexRaw', 'event.target.dataset.index'],
     },

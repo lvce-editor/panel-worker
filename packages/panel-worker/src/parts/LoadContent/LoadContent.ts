@@ -1,4 +1,5 @@
 export * from '../HandleClickClose/HandleClickClose.ts'
+export * from '../HandleClickCloseSecondarySideBar/HandleClickCloseSecondarySideBar.ts'
 export * from '../HandleClickMaximize/HandleClickMaximize.ts'
 export * from '../HandlePanelLayoutChanged/HandlePanelLayoutChanged.ts'
 export * from '../HandleBlur/HandleBlur.ts'
