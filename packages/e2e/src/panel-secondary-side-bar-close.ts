@@ -3,11 +3,6 @@ import type { TestContext } from './_TestContext.ts'
 
 export const name = 'panel-secondary-side-bar-close'
 
-// The close button is only styled by the lvce-editor CSS that ships with the lvce-editor integration change.
-// Until that CSS is released and pinned here, the button is laid out after the hosted view and is not visible in this build.
-// Enable this regression in the lvce-editor integration step.
-export const skip = 1
-
 export const test: Test = async ({ expect, Layout, Locator }: TestContext) => {
   // Arrange
   const secondarySideBar = Locator('.SecondarySideBar')
