@@ -1,4 +1,5 @@
 export const HandleClickClose = 'handleClickClose'
+export const HandleClickCloseSecondarySideBar = 'handleClickCloseSecondarySideBar'
 export const HandleClickMaximize = 'handleClickMaximize'
 export const HandleClickUnmaximize = 'handleClickUnmaximize'
 export const HandleClickSelectTab = 'HandleClickSelectTab'

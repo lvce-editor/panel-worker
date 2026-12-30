@@ -1,8 +1,10 @@
 import { expect, jest, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { PanelState } from '../src/parts/PanelState/PanelState.ts'
 import * as Create from '../src/parts/Create/Create.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
+import * as DomEventListenerFunctions from '../src/parts/DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import { getSecondarySideBarDom, getSideBarDom } from '../src/parts/GetSideBarDom/GetSideBarDom.ts'
 import {
   handleSecondarySideBarViewletChange,
@@ -69,10 +71,19 @@ test('getSideBarDom prefers the view title and omits a hidden header', () => {
   ])
 })
 
-test('getSecondarySideBarDom renders only the active view', () => {
+test('getSecondarySideBarDom renders the active view followed by a close button', () => {
   expect(getSecondarySideBarDom(createSideBarState({ childUid: 9, viewType: 'secondarySideBar' }))).toStrictEqual([
-    { childCount: 1, className: 'SideBar SecondarySideBar', type: 4 },
+    { childCount: 2, className: 'SideBar SecondarySideBar', type: 4 },
     { type: 100, uid: 9 },
+    {
+      ariaLabel: 'Close Secondary Side Bar',
+      childCount: 1,
+      className: 'IconButton SecondarySideBarCloseButton',
+      onClick: DomEventListenerFunctions.HandleClickCloseSecondarySideBar,
+      title: 'Close Secondary Side Bar',
+      type: VirtualDomElements.Button,
+    },
+    { childCount: 0, className: 'MaskIcon MaskIconClose', type: VirtualDomElements.Div },
   ])
 })
 

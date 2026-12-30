@@ -12,3 +12,7 @@ export const unmaximize = (): string => {
 export const close = (): string => {
   return I18nString.i18nString(UiStrings.Close)
 }
+
+export const closeSecondarySideBar = (): string => {
+  return I18nString.i18nString(UiStrings.CloseSecondarySideBar)
+}
